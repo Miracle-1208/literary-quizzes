@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.docx binary
+*.png binary
+*.webp binary
+*.woff2 binary
+*.html linguist-detectable=true
+我的自传.html linguist-generated=true
+我的自传-小传审阅.html linguist-generated=true
+autobiography/dist/story.js linguist-generated=true

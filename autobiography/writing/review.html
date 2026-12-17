@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的自传 · 小传审阅</title>
+<style>
+@font-face{font-family:ZSong;src:url('data:font/woff2;base64,SONG_DATA')}
+@font-face{font-family:ZBrush;src:url('data:font/woff2;base64,BRUSH_DATA')}
+*{box-sizing:border-box}
+:root{font-family:"Times New Roman",ZSong,SimSun,"Songti SC",serif;color:#263631;background:#ede9de}
+body{max-width:1140px;margin:0 auto;padding:clamp(16px,4vw,56px)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:0 0 22px;border-bottom:1px solid #bca579;margin-bottom:30px}
+h1,h2{font-family:"Times New Roman",ZBrush,KaiTi,serif;font-weight:normal;color:#134540;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}
+main{display:grid;grid-template-columns:minmax(280px,335px) 1fr;gap:clamp(20px,4vw,54px)}
+section,aside{min-width:0}
+article{padding:clamp(20px,4vw,60px);background:#fff9ec;box-shadow:0 8px 24px #63523315,inset 0 0 0 1px #b7a07038}
+h2{font-size:2.25rem;letter-spacing:.09em;text-align:center;margin:.05em 0 .75em}
+p{font-size:1.16rem;line-height:1.95;text-align:justify;margin:.75em 0}
+article p:last-child{color:#104c49;border-top:1px solid #bca57970;margin-top:1.15em;padding-top:1em}
+select,button,input{min-height:42px;border:1px solid #af976b;background:#fffaf0;color:#1b4641;font:inherit;font-size:1rem;border-radius:2px;padding:7px 10px;max-width:100%}
+select,button{cursor:pointer}button:hover,button.active{background:#164c47;color:#fff9e9}
+label,.row{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+label select{flex:1;min-width:0}
+#titles{width:100%;margin:6px 0 24px}
+nav{margin-top:24px}
+.editions{display:flex;gap:8px}
+#counter{color:#644d32;font-size:1.1rem}
+#axes[hidden]{display:none}
+#notes{font-size:1rem;line-height:1.8;color:#52665f;margin:22px 0 0}
+@media(max-width:730px){main{grid-template-columns:1fr} header{margin-bottom:16px} #axes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}label{align-items:stretch;display:grid;gap:5px;margin:0} #titles{margin-bottom:15px} p{font-size:1.08rem;line-height:1.83}}
+</style></head>
+<body>
+<header><h1>我的自传 · 小传审阅</h1><div class="editions"><button id="brief">简约版</button><button id="long">详细版</button></div></header>
+<main><aside>
+<select id="titles" aria-label="查找篇名"></select>
+<div id="axes"></div>
+<p id="notes"></p>
+</aside>
+<section>
+<article id="essay" aria-live="polite"></article>
+<nav><button id="before">上一篇</button><span id="counter"></span><button id="after">下一篇</button></nav>
+</section></main>
+<script>
+/* LOOKUP_DATA */
+const $=id=>document.getElementById(id);
+const defs=[
+ ['期待','写出盼望','平分','聚焦结果'],
+ ['转折','自己的行动','平分','外部条件'],
+ ['他人','保留言行','平分','推想心意'],
+ ['开头','保留当时','平分','回看伏笔'],
+ ['记忆','依据记录','平分','依据印象']
+];
+let key='11111', detailed=true;
+const keys=Object.keys(SMALL_BOOK).sort();
+const extras=Object.keys(SHORT_NOTES).sort();
+const makeGroup=(label,ids)=>{
+  const group=document.createElement('optgroup');
+  group.label=label;
+  for(const id of ids)group.append(new Option((FULL_BOOK[id]||SHORT_NOTES[id]).heading,id));
+  $('titles').append(group);
+};
+makeGroup('人物小传',keys.filter(k=>k.endsWith('00')));
+makeGroup('跳题短篇',extras);
+const selectors=defs.map(([name,...values],i)=>{
+  const label=document.createElement('label'), select=document.createElement('select');
+  label.append(name,select); $('axes').append(label);
+  values.forEach((text,j)=>select.append(new Option(text,j)));
+  select.onchange=()=>{key=key.slice(0,i)+select.value+key.slice(i+1);display()};
+  return select;
+});
+function display(){
+  const partial=key.startsWith('s');
+  const ids=partial?extras:keys;
+  const entry=partial?SHORT_NOTES[key]:(detailed?FULL_BOOK:SMALL_BOOK)[key];
+  $('titles').value=partial?key:key.slice(0,3)+'00';
+  $('axes').hidden=partial;
+  if(!partial) selectors.forEach((s,i)=>s.value=key[i]);
+  $('brief').classList.toggle('active',!detailed);
+  $('long').classList.toggle('active',detailed);
+  document.querySelector('.editions').style.display=partial?'none':'flex';
+  $('counter').textContent=(ids.indexOf(key)+1)+' / '+ids.length;
+  $('essay').innerHTML='<h2>'+entry.heading+'</h2>'+entry.paragraphs.concat(entry.ending).map(t=>'<p>'+t+'</p>').join('');
+  $('notes').textContent=partial?'任一维度只答一题或全部跳过时，改读证据相对充分的一项。全卷留白时不作判断。':'前面三项决定篇名，后两项改变叙述与落笔。每个篇名有九种写法。切换版本可对读长短两稿。';
+}
+$('titles').onchange=e=>{
+  const v=e.target.value;
+  key=v.startsWith('s')?v:v.slice(0,3)+(key.startsWith('s')?'11':key.slice(3));
+  display();
+};
+$('brief').onclick=()=>{detailed=false;display()};
+$('long').onclick=()=>{detailed=true;display()};
+function next(n){
+  const seq=key.startsWith('s')?extras:keys;
+  key=seq[(seq.indexOf(key)+n+seq.length)%seq.length];
+  display();
+}
+$('before').onclick=()=>next(-1);
+$('after').onclick=()=>next(1);
+display();
+</script>
+<script type="text/plain" id="licenses">FONT_TERMS</script>
+</body></html>

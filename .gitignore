@@ -1,0 +1,20 @@
+# 本机站点关联信息与凭据
+**/.openai/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# 临时文件与本地依赖
+~$*
+.~lock.*
+*.tmp
+*.log
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+desktop.ini

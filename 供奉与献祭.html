@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111e2a">
+<title>供奉与献祭 · 一则关于取舍的文学小测</title>
+<style>
+:root{--ink:#152333;--ivory:#f9f0da;--copper:#e7bc83;--mute:#c4cbc9;--serif:"Songti SC","STZhongsong","Noto Serif CJK SC","Source Han Serif SC",STSong,SimSun,serif;--sans:"PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ivory);background:radial-gradient(ellipse at 50% 10%,#233b48 0%,#101e2b 65%,#0b1722 100%);min-height:100vh;font:16px/1.75 var(--sans)}
+button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;touch-action:manipulation;padding:0}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
+button:disabled{opacity:.45}
+main{max-width:540px;margin:auto;min-height:100svh;padding:clamp(22px,5vh,58px) clamp(20px,6vw,40px) 24px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+section{width:100%;text-align:center}
+.banner{color:var(--copper);display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.3em;gap:15px}
+.banner:before,.banner:after{content:"";height:1px;width:50px;background:linear-gradient(90deg,transparent,#c9a678)}
+.banner:after{transform:scaleX(-1)}
+.art{display:block;margin:clamp(14px,3vh,26px) auto;width:min(94%,39vh,335px)}
+h1,h2,p{margin:0;font-weight:400}
+h1,h2{font-family:var(--serif);text-wrap:balance}
+h1{font-size:clamp(30px,8.8vw,44px);line-height:1.45;letter-spacing:.055em}
+.lede{color:#d0d8d4;font-size:15px;line-height:1.95;margin:18px auto 26px}
+.action{background:#f2d29e;border:1px solid #f2d29e;color:#172839;display:block;max-width:320px;width:100%;height:54px;margin:auto;border-radius:3px;font-size:16px;letter-spacing:.16em;box-shadow:inset 0 0 0 3px #f2d29e,inset 0 0 0 4px #b78b58}
+.action:hover{filter:brightness(1.06)}
+.small{font-size:12px;line-height:1.85;color:#abbabd;margin-top:15px;letter-spacing:.04em}
+a{color:inherit}
+.meter{display:flex;align-items:center;justify-content:space-between;gap:20px;font:15px Georgia,serif;color:var(--copper);letter-spacing:.14em}
+.ticks{display:flex;gap:6px;flex:1}
+.ticks i{height:2px;flex:1;background:#52606a}
+.ticks i.lit{background:var(--copper)}
+.q{text-align:left}
+.q h2{font-size:clamp(22px,5.9vw,29px);line-height:1.68;margin:14px 0 26px;text-wrap:pretty}
+.kicker{color:var(--copper);font-size:13px;letter-spacing:.22em;margin-top:clamp(30px,7vh,76px)}
+.choices{display:grid;gap:12px}
+.choice{display:grid;grid-template-columns:28px 1fr;gap:10px;color:#f0ebdb;font-size:16px;line-height:1.75;text-align:left;align-items:center;min-height:72px;padding:16px;border:1px solid #a5b6b353;background:#d2e4eb07;border-radius:4px}
+.choice span{font:italic 21px Georgia,serif;color:var(--copper);text-align:center}
+@media(hover:hover){.choice:hover{border-color:#d9bd8c;background:#ffe7bb11}}
+.choice:active,.choice.chosen{border-color:var(--copper);background:#ffe7bb18}
+.back,.minor{font-size:14px;line-height:42px;color:#d2c9b6}
+.back{margin-top:23px}
+.result{max-width:414px}
+.poster{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:2px;box-shadow:0 10px 40px #010b1640}
+.tools{display:flex;align-items:center;gap:22px;margin:18px 0 10px}
+.tools .action{height:48px;letter-spacing:.06em;margin:0}
+.minor{flex:none;padding:0 8px}
+.why,.after{text-align:left;font-size:15px;color:#dde2d8;line-height:1.86;border-top:1px solid #e7bc8348;padding:22px 0}
+.why h2,.after h2{font-size:20px;color:var(--copper);margin-bottom:12px}
+.why p+p,.after p+p{margin-top:13px}
+em{color:#ffdda8;font-style:normal}
+summary{cursor:pointer;color:var(--copper);font-size:14px}
+details p{font-size:13px;text-align:left;color:#c0cdcb;margin-top:10px}
+#fallback img{display:block;max-width:100%}
+@media(max-height:700px){main{padding-top:20px}.art{width:min(260px,36vh)}.lede{margin:12px auto 20px}}
+</style>
+</head>
+<body>
+<main id="app" tabindex="-1" style="outline:0"></main>
+<noscript>请在启用 JavaScript 的浏览器里打开这份离线小测。</noscript>
+<script>
+'use strict';
+const app=document.getElementById('app');
+const values=['自由','体面','归属感'];
+const prices=['开口求助的勇气','自己的野心','那句真话'];
+// 同一问题的三个选择分别指向一个方向。顺序在题目间轮换。
+const pages=[
+ {kind:0,name:'新居',q:'去一座陌生城市生活一年。租金相同，你最想要哪把钥匙？',opts:[
+ [1,'一间小公寓。第一次请人来做客，就能让他们看看我过得多好。'],
+ [2,'一座老院子。傍晚有人在廊下择菜，抬头问我吃了没有。'],
+ [0,'一间靠近车站的阁楼。房东说，想走的时候提前一周告诉他就好。']]},
+ {kind:1,name:'散场',q:'一年一度的老友聚会结束了。回去的车上，你发现有句话一直没说出口。哪句最像你？',opts:[
+ [2,'“其实刚才那个玩笑，我听着有点难受。”'],
+ [0,'“明天搬家，你们谁能过来搭把手？”'],
+ [1,'“你们说的那个位置，我也想争一争。”']]},
+ {kind:0,name:'署名',q:'你和朋友合办一份小杂志。定稿前，还剩最后一个晚上。你会用来做什么？',opts:[
+ [0,'把自己最想写、大家却拿不准的那一页，单独印成一张折页。'],
+ [1,'把每处不满意的细节再过一遍，尤其是署了我名字的几页。'],
+ [2,'把创刊那天所有人的合影找出来，补上后来离开的那个人。']]},
+ {kind:1,name:'空位',q:'你很想参加的工作坊空出了一个名额，今晚截止。哪一步最容易让你迟迟不动？',opts:[
+ [1,'要写一段自荐，明明白白地说我为什么值得这个名额。'],
+ [2,'要向原先约好的朋友坦白，比起聚餐，我更想去上课。'],
+ [0,'要临时请一位很久没联系的老师帮我写推荐信。']]},
+ {kind:0,name:'留信',q:'几年后，有人写信给你。哪一句最让你觉得，这些年的选择都值得？',opts:[
+ [2,'“今年的年夜饭照旧。你那把椅子，谁也没挪过。”'],
+ [0,'“你真的过上了那种，想转弯就可以转弯的生活。”'],
+ [1,'“还记得那些等着看你笑话的人吗？现在他们都在打听你的做法。”']]},
+ {kind:1,name:'改稿',q:'回忆录的清样到了。下面三句话都写得太直白，哪一句你最想划掉？',opts:[
+ [0,'“那阵子，我每天都盼着有人来接我下班。”'],
+ [1,'“听到获奖者名字的那一刻，我承认我很想赢。”'],
+ [2,'“我挨个回了谢谢，其实那天我很生气。”']]}
+];
+const ties=[
+ {kind:0,name:'加页 · 留下',q:'几样东西一样珍贵。若只能带走一样，你会选什么？',opts:[
+ [2,'每次人群散去，总有人等我一同回家。'],[0,'随时都能重新选择的余地。'],[1,'即使输了，也能从容地走出房间。']]},
+ {kind:1,name:'加页 · 省略',q:'哪件事，你更习惯让别人自己猜到？',opts:[
+ [1,'我盼着有一天能站到最前面。'],[2,'这件事，我的看法其实跟大家都不同。'],[0,'这一次，我真的很需要有人帮忙。']]}
+];
+// 每对取舍都对应独立写作的场景，末尾留一个可以改写的动作。
+const endings=[
+ [
+ [['你总在道谢之前，先问多少钱。','仿佛欠下一点人情，下一站去哪里，','就要多一个人点头。'],'下次有人来接你，试着只发一个定位。等见了面，再好好说一声谢谢。'],
+ [['你说自己喜欢小地方。','其实你也想去更大的舞台，','只是舍不得亲手排定的每个清晨。'],'把那个最想做的项目写下来，顺便写下你不愿交出去的时间。带着两个条件去谈一次。'],
+ [['你对谁都说，走到哪儿算哪儿。','只有订票软件知道，你已经查了','十七次去那座城的车。'],'试着把“看情况吧”换成“我很想去，等周五再给你准信”。愿望可以先于承诺说出口。']
+ ],
+ [
+ [['你最常说的是“已经解决了”。','你把一场大雨讲给朋友听的时候，','连鞋子都已经晾干了。'],'在一件小事还没解决的时候，给信任的人打个电话。开头就说“我还没想好，你陪我想想”。'],
+ [['你悄悄练了很久。','直到名单上真的有了你的名字，','你才肯承认，自己很想赢。'],'下一次报名，在结果揭晓前告诉一个人，你有多想要这次机会。'],
+ [['告别那天，你挑了一句漂亮的话。','隔了半年，洗一只杯子的时候，','那句不太漂亮的才冒出来。'],'重写那场告别，先删掉所有的客套话。这一版可以永远不寄。']
+ ],
+ [
+ [['朋友都知道，凌晨三点打给你，','你一定接。可是没人知道，','你也有想打给谁的夜晚。'],'找一个常来找你的人，问一句“今晚换我讲，你有空听吗”。给对方一个能接住你的机会。'],
+ [['大家都以为你喜欢坐在台下。','你怕的是，若有一天站上台去，','散场时他们就不等你了。'],'把想争取的机会告诉一个老朋友，顺便约好下次吃饭的日子。两件事可以一起发生。'],
+ [['他们说，和你认识这么久，','竟然一次架都没有吵过。','你却记得每一次咽下去的话。'],'下回选餐厅，先说一家你真想去的。让大家有机会认识一个会挑剔的你。']
+ ]
+];
+const two=n=>String(n).padStart(2,'0');
+function tally(history){
+ const scores=[[0,0,0],[0,0,0]];
+ for(const {page,opt} of history) scores[page.kind][opt[0]]++;
+ return scores.map(a=>[0,1,2].filter(i=>a[i]===Math.max(...a)));
+}
+function nextPage(history){
+ if(history.length<pages.length)return pages[history.length];
+ const top=tally(history);
+ const k=top.findIndex(t=>t.length>1);
+ return k<0?null:{...ties[k],opts:ties[k].opts.filter(o=>top[k].includes(o[0]))};
+}
+
+const serif="'Songti SC','STZhongsong','Noto Serif CJK SC','Source Han Serif SC','STSong','SimSun',serif";
+const palettes=[
+ ['#0F2230','#325568','#74a79f','#ffd99b','#eecf93'],
+ ['#251d31','#704158','#bc6962','#ffc98c','#edd2a1'],
+ ['#14292b','#315354','#96a388','#ffd298','#f1ce92']
+];
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function arch(k=1,choice=0){
+ const [night,twilight,day,light,gold]=palettes[k];
+ const star=(x,y,r)=>`<path d="M ${x} ${y-r} q .6 ${r-.6} ${r*.69} ${r} q ${-r*.69+.6} .6 ${-r*.69} ${r} q -.6 ${.6-r} ${-r*.69} ${-r} q ${r*.69-.6} -.6 ${r*.69} ${-r}" fill="${gold}"/>`;
+ const crowns=[
+   '<path d="M157 147q13 -2 21 7q4 -11 18 -15M190 128q9 -2 13 4q4 -9 14 -9" fill="none" stroke-width="2"/>',
+   '<path d="M180 112l18 28l-18 18l-18 -18zM162 140h36M180 112v46" fill="none" stroke-width="1.4"/>',
+   '<g fill="none" stroke-width="1.6"><circle cx="170" cy="138" r="18"/><circle cx="190" cy="138" r="18"/></g>'
+ ];
+ const side=`<path d="M35 294V172q0 -34 13 -59q-4 65 11 94l-7 1q8 9 14 12l-9 1q5 5 16 13l-16 -2l6 14l-9 -2v50zM67 294l7 -70l-6 2q9 -19 11 -61q2 28 9 54l-4 -1l8 17l-9 -3l4 62z" fill="${night}"/>`;
+ return `<defs>
+ <linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="${night}"/><stop offset=".31" stop-color="${twilight}"/><stop offset=".69" stop-color="${day}"/><stop offset=".84" stop-color="${light}"/></linearGradient>
+ <clipPath id="arch"><path d="M44 283V156a136 136 0 0 1 272 0v127Z"/></clipPath>
+ </defs>
+ <g clip-path="url(#arch)">
+ <rect x="40" y="18" width="280" height="266" fill="url(#sky)"/>
+ ${repeat(53,i=>`<circle cx="${49+i*41%264}" cy="${27+i*17%121}" r="${.45+i%3*.22}" fill="${light}" opacity=".8"/>`)}
+ ${star(119,72,7)+star(239,92,6)+star(94,133,3)+star(200,51,3)}
+ <g transform="translate(180,138)" stroke="${gold}" stroke-width=".75">
+ ${repeat(72,i=>`<path transform="rotate(${i*5})" d="M0 -43V-${i%9===0?78:i%3===0?62:53}" opacity="${i%3===0?.86:.55}"/>`)}
+ <circle r="68" fill="none" opacity=".4"/><circle r="39" fill="none"/>
+ <circle r="34" fill="${light}" stroke="none"/></g>
+ <g stroke="${twilight}">${crowns[k]}</g>
+ <path d="M42 168L85 188L101 180L134 201L152 196L187 210L252 176L280 187L319 161V240H42Z" fill="${twilight}" opacity=".6"/>
+ <path d="M42 173Q97 214 112 203T177 221Q207 203 229 204L273 193L325 177V238H42Z" fill="${night}" opacity=".76"/>
+ <path d="M40 223H320V286H40Z" fill="${twilight}"/>
+ ${repeat(18,i=>`<path d="M${179-(12+i*7%22)} ${224+i*3}h${20+i*11%32}M${82+i*17%55} ${225+i*3}h${13+i*9%11}M${205+i*13%53} ${226+i*3}h${19+i*8%22}" stroke="${light}" stroke-width="1.15" opacity="${.8-i*.029}"/>`)}
+ ${side}<g transform="translate(360 0) scale(-1 1)">${side}</g>
+ <path d="M32 219L118 232L91 240L137 252L112 257L156 284H30ZM330 213L253 238L286 243L235 257L256 263L197 285H338Z" fill="${night}"/>
+ <g fill="${night}" stroke="${gold}" stroke-width=".75">
+ ${repeat(4,i=>`<path d="M${147-10*i} ${259+i*7}h${66+i*20}v7H${147-10*i}Z"/>`)}
+ </g></g>
+ <g fill="none" stroke="${gold}"><path d="M44 283V156a136 136 0 0 1 272 0v127ZM37 283V156a143 143 0 0 1 286 0v127M20 283h320"/><path d="M28 275V156M332 275V156" opacity=".55"/>
+ <path d="M37 157h-18M323 157h18M180 0l10 16l-10 16l-10 -16z"/></g>
+ ${star(180,16,7)+star(27,168,6)+star(333,168,6)}
+ ${repeat(3,i=>`<circle cx="${169+i*11}" cy="295" r="${i===choice?3:1.15}" fill="${gold}"/>`)}`;
+}
+function poster(v,p){
+ const [night,,,,gold]=palettes[v];
+ const text=(y,size,str,color='#fff0d6',space=2)=>`<text text-anchor="middle" x="360" y="${y}" font-family="${serif}" font-size="${size}" fill="${color}" letter-spacing="${space}">${str}</text>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" width="720" height="960" class="poster" role="img" aria-label="供奉${values[v]}，献祭${prices[p]}。${endings[v][p][0].join('')}">
+ <rect width="720" height="960" fill="${night}"/>
+ <g fill="none" stroke="${gold}"><rect x="20" y="20" width="680" height="920" opacity=".65"/><path d="M34 91V34H91M629 34H686V91M34 869V926H91M629 926H686V869"/><path d="M233 690H487M346 690l14 -8l14 8l-14 8z"/></g>
+ ${text(83,24,'供奉与献祭  /  '+two(3*v+p+1),gold,5)}
+ <g transform="translate(126 112) scale(1.3)">${arch(v,p)}</g>
+ ${text(579,49,'我供奉'+values[v],gold,6)}
+ ${text(649,prices[p].length>5?44:49,'献祭了'+prices[p],gold,5)}
+ ${endings[v][p][0].map((s,i)=>text(765+i*52,31,s,'#fff0d6',1)).join('')}
+ ${text(917,18,'一 则 关 于 取 舍 的 文 学 小 测',gold,1)}
+ </svg>`;
+}
+
+let historyLog=[],lastPick;
+function show(html){
+ app.innerHTML=html;
+ window.scrollTo(0,0);
+ app.focus({preventScroll:true});
+}
+function intro(){
+ historyLog=[];lastPick=undefined;
+ show(`<section><div class="banner">文学小测 · 供奉与献祭</div>
+ <svg class="art" viewBox="0 0 360 301" aria-hidden="true">${arch(1,1)}</svg>
+ <h1>你供奉着什么，<br>又献祭了什么？</h1>
+ <p class="lede">为了守住最在意的东西，<br>你习惯先放下什么？</p>
+ <button type="button" id="start" class="action">翻开第一页　→</button>
+ <p class="small">六个场景 · 同分时有加题 · 约两分钟<br>纯属文学创作，答案只留在当前页面</p></section>`);
+ document.getElementById('start').onclick=draw;
+}
+function previous(){ lastPick=historyLog.pop();draw() }
+function draw(){
+ const page=nextPage(historyLog),n=historyLog.length;
+ if(!page){result();return;}
+ show(`<section class="q">
+ <div class="meter"><span>${n<6?two(n+1)+' / 06':'＋ '+two(n-5)}</span><div class="ticks">${repeat(6,i=>'<i class="'+(i<=n?'lit':'')+'"></i>')}</div></div>
+ <div class="kicker">${page.name}</div>
+ <h2>${page.q}</h2>
+ <div class="choices">${page.opts.map((o,i)=>`<button type="button" class="choice ${o===lastPick?.opt?'chosen':''}"><span>${'ABC'[i]}</span>${o[1]}</button>`).join('')}</div>
+ <button type="button" class="back">←　${n?'上一页':'回到扉页'}</button></section>`);
+ app.querySelectorAll('.choice').forEach((b,i)=>b.onclick=()=>{historyLog.push({page,opt:page.opts[i]});lastPick=undefined;draw()});
+ app.querySelector('.back').onclick=n?previous:intro;
+}
+function result(){
+ const [[v],[p]]=tally(historyLog);
+ function detail(k,id){
+  const matched=historyLog.filter(h=>h.page.kind===k&&h.opt[0]===id);
+  const cue=k===0?['给自己留一条别的路','保住自己在别人眼里的样子','保住自己与他人的联系'][id]:
+   ['开口请别人帮个忙','说出自己也想争取','说出分歧或不快'][id];
+  return `<p>${k===0?'你最想守住的':'你较难开口的'}，是<em>${cue}</em>。${matched.map(h=>`<br>「${h.page.name}」　${h.opt[1]}`).join('')}</p>`;
+ }
+ show(`<section class="result">${poster(v,p)}
+ <div class="tools"><button class="action" id="save" type="button">保存结果卡 ↓</button><button class="minor" id="reset" type="button">重新测</button></div>
+ <div id="fallback" role="status"></div>
+ <p class="small" style="margin:0 0 18px">保存的图片只含上方卡片，不含作答记录。</p>
+ <div class="why"><h2>哪些回答写成了这一页？</h2>${detail(0,v)}${detail(1,p)}</div>
+ <div class="after"><h2>如果把「${prices[p]}」找回来</h2><p>${endings[v][p][1]}</p></div>
+ <details><summary>这两行字是怎么选出来的？</summary>
+ <p>第 1、3、5 题记录你看重的东西，第 2、4、6 题记录你不容易说出口的事。每个选项给一个方向加一票，分别取票数最高的方向。并列时用加页再选一次。两者组合成九个原创故事之一。</p>
+ <p>这里的供奉与献祭都是对日常取舍的比喻。这只是一种文学解读，没有评定人格、信仰或预测命运的含义。刷新或关闭页面会清空回答。</p></details>
+ <button type="button" class="back">←　修改上一个选择</button></section>`);
+ document.getElementById('reset').onclick=intro;
+ document.getElementById('save').onclick=()=>saveCard(v,p);
+ app.querySelector('.back').onclick=previous;
+}
+function saveCard(v,p){
+ const output=document.getElementById('fallback');
+ const url=URL.createObjectURL(new Blob([poster(v,p)],{type:'image/svg+xml;charset=utf-8'}));
+ const im=new Image();
+ function fallback(){output.textContent='当前浏览器无法导出图片，可直接截取上方卡片。'}
+ im.onerror=()=>{URL.revokeObjectURL(url);fallback()};
+ im.onload=()=>{
+  URL.revokeObjectURL(url);
+  try{
+   const c=document.createElement('canvas');
+   c.width=1440;c.height=1920;
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   const link=document.createElement('a');
+   link.download='供奉'+values[v]+'-献祭'+prices[p]+'.png';
+   link.href=c.toDataURL('image/png');
+   document.body.appendChild(link);link.click();link.remove();
+   output.innerHTML='<details><summary>没有下载？展开图片后长按保存</summary><img alt="我的结果卡"></details>';
+   output.querySelector('img').src=link.href;
+  }catch{fallback()}
+ };
+ im.src=url;
+}
+intro();
+</script>
+</body>
+</html>
